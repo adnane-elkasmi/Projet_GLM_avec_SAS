@@ -1,0 +1,884 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /************************************************/
+5          /* Programme : Projet MLG						*/
+6          /* Auteur    : Adnane EL KASMI                  */
+7          /* Date      : 12/12/2020                       */
+8          /************************************************/
+9
+10         /*----------------------------------------------*/
+11         /* 1/ Import de la base de données */
+12         /*----------------------------------------------*/
+13
+14         /* house_data.csv */ /* La nommer house_data  */
+15
+16         DATA house_data;
+17         	INFILE DATALINES DSD TRUNCOVER;
+18         	INPUT id :$12. date :$20. price bedrooms bathrooms sqft_living sqft_lot floors waterfront view condition grade sqft_above sqft_basement yr_built yr_renovated zipcode :$5. lat long sqft_living15 sqft_lot15;
+19         DATALINES;
+104        ;
+105        RUN;
+
+NOTE: The data set WORK.HOUSE_DATA has 84 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+106
+107        PROC CONTENTS DATA=	WORK.house_data ORDER = varnum; RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+108
+109        /* 21613 observations
+110           21 variables*/
+111
+112        PROC FREQ DATA = house_data;
+113        	TABLES bathrooms bedrooms;
+114        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115        PROC FREQ DATA = house_data;
+116        	TABLES condition;
+117        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+118        PROC FREQ DATA = house_data;
+119        	TABLES floors grade;
+120        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+121        PROC FREQ DATA = house_data;
+122        	TABLES sqft_above;
+123        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+124        PROC FREQ DATA = house_data;
+125        	TABLES sqft_basement sqft_living;
+126        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127        PROC FREQ DATA = house_data;
+128        	TABLES 	sqft_living15 sqft_lot;
+129        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+130        PROC FREQ DATA = house_data;
+131        	TABLES sqft_lot15 view;
+132        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+133        PROC FREQ DATA = house_data;
+134        	TABLES waterfront yr_built;
+135        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+136        PROC FREQ DATA = house_data;
+137        	TABLES yr_renovated;
+138        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+139
+140        /* bathrooms     : Regrouper certaines modalités (rééquilibrer les effectifs)    */								 */
+141        /* bedrooms      : Regrouper certaines modalités (rééquilibrer les effectifs)	 */
+142        /* condition     : Peu de notes 1 et 2 								             */
+143        /* date          : Inutile ? De la forme 20140502T000000                         */
+144        /* floors 		 : regroupement de 3 et 3.5 									 */
+145        /* grade         : regroupement de 1:5 et de 12-13								 */
+146        /* id 			 : Inutile car propre à chaque logement						     */						 */
+147        /* lat           : Inutile ?  Car pas ordonnée									 */
+148        /* long 		 : Inutile ? Car pas ordonnée								     */
+149        /* price         : Regroupement de variables à faire 							 */
+150        /* sqft_above    : Regroupement de variables à faire (plus de variables autour des dizaines)*/
+151        /* sqft_basement : Regroupement de variables à faire 							 */
+152        /* sqft_living   : Regroupement de variables à faire 							 */
+153        /* sqft_living15 : Regroupement de variables à faire (pareil que living)		 */
+154        /* sqft_lot      : Regroupement de variables à faire 							 */
+155        /* sqft_lot15    : Regroupement de variables à faire (pareil que lot))		 */
+156        /* view          : Rien à changer												 */
+157        /* waterfront    : Rien à changer 												 */
+158        /* yr_built      : Regroupement de certaines années ? Surtout anciennes ? 		 */
+159        /* yr_renovated  : Regroupement de certaines années ? Surtout anciennes ? 		 */
+160        /* zipcode       : Inutile ? Pas ordonnée										 */;
+161
+162
+163
+164        DATA house_rec;
+165        SET house_data;
+166        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_DATA.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+167
+168        /* Création d'une nouvelle base de données où réaliser les transormations */								 */;
+169
+170        DATA house_rec;
+171        SET house_rec;
+172        IF bedrooms < 2 then bedrooms_rec = 1;
+173        ELSE IF bedrooms < 34 and bedrooms > 6 then bedrooms_rec = 6;
+174        else bedrooms_rec = bedrooms;
+175        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+176
+177        /* On recode bedrooms, car il n'y a pas assez de certaines valeurs*/
+178
+179        PROC FREQ DATA = house_rec ;
+180         	TABLE bedrooms_rec / NOPERCENT;
+181        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+182
+183        /* On observe ce que cela donne via le proc freq */
+184        /* On fait la même chose pour toutes les variables où c'est nécessaire */
+185
+186        DATA house_rec;
+187        SET house_rec;
+188        IF bathrooms < 1 then bathrooms_rec = 0;
+189        ELSE IF bathrooms < 2 then bathrooms_rec = 1;
+190        ELSE IF bathrooms < 3 then bathrooms_rec = 2;
+191        ELSE IF bathrooms < 4 then bathrooms_rec = 3;
+192        else bathrooms_rec = 4;
+193        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+194
+195
+196        PROC FREQ DATA = house_rec ;
+197         	TABLE bathrooms_rec / NOPERCENT;
+198        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+199
+200
+201        DATA house_rec;
+202        SET house_rec;
+203        IF floors = 3 or floors = 3.5 then floors_rec = 3;
+204        else  floors_rec = floors;
+205        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 24 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+206
+207        PROC FREQ DATA = house_rec ;
+208         	TABLE floors_rec / NOPERCENT;
+209        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+210
+211        DATA house_rec;
+212        SET house_rec;
+213        IF grade < 6 then grade_rec = 5;
+214        else if grade > 10 then grade_rec = 11;
+215        else  grade_rec = grade;
+216        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 25 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+217
+218        PROC FREQ DATA = house_rec ;
+219         	TABLE grade_rec / NOPERCENT;
+220        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+221
+222        DATA house_rec;
+223        SET house_rec;
+224        IF sqft_above < 1001 then sqft_above_rec = 1000;
+225        ELSE IF sqft_above < 2001 then sqft_above_rec = 2000;
+226        ELSE IF sqft_above < 3001 then sqft_above_rec = 3000;
+227        ELSE IF sqft_above< 4001 then sqft_above_rec = 4000;
+228        else sqft_above_rec = 5000;
+229        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 26 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+230
+231        PROC FREQ DATA = house_rec ;
+232         	TABLE sqft_above_rec / NOPERCENT;
+233        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+234
+235
+236        DATA house_rec;
+237        SET house_rec;
+238        IF sqft_living < 1001 then sqft_living_rec = 1000;
+239        ELSE IF sqft_living < 2001 then sqft_living_rec = 2000;
+240        ELSE IF sqft_living < 3001 then sqft_living_rec = 3000;
+241        ELSE IF sqft_living< 4001 then sqft_living_rec = 4000;
+242        ELSE IF sqft_living < 5001 then sqft_living_rec = 5000;
+243        else sqft_living_rec = 6000;
+244        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 27 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+245
+246        PROC FREQ DATA = house_rec ;
+247         	TABLE sqft_living_rec / NOPERCENT;
+248        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+249
+250
+251        DATA house_rec;
+252        SET house_rec;
+253        IF sqft_lot < 1001 then sqft_lot_rec = 1000;
+254        ELSE IF sqft_lot < 2001 then sqft_lot_rec = 2000;
+255        ELSE IF sqft_lot < 3001 then sqft_lot_rec = 3000;
+256        ELSE IF sqft_lot< 4001 then sqft_lot_rec = 4000;
+257        ELSE IF sqft_lot < 5001 then sqft_lot_rec = 5000;
+258        ELSE IF sqft_lot < 6001 then sqft_lot_rec = 6000;
+259        ELSE IF sqft_lot < 7001 then sqft_lot_rec = 7000;
+260        ELSE IF sqft_lot < 8001 then sqft_lot_rec = 8000;
+261        ELSE IF sqft_lot < 9001 then sqft_lot_rec = 9000;
+262        ELSE IF sqft_lot < 10001 then sqft_lot_rec = 10000;
+263        ELSE IF sqft_lot < 11001 then sqft_lot_rec = 11000;
+264        ELSE IF sqft_lot < 12001 then sqft_lot_rec = 12000;
+265        ELSE IF sqft_lot < 13001 then sqft_lot_rec = 13000;
+266        else sqft_lot_rec = 14000;
+267        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 28 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+268
+269        PROC FREQ DATA = house_rec ;
+270         	TABLE sqft_lot_rec / NOPERCENT;
+271        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+272
+273        DATA house_rec;
+274        SET house_rec;
+275        IF sqft_basement <1 then sqft_basement_rec = 0;
+276        ELSE IF sqft_basement < 501 then sqft_basement_rec = 500;
+277        ELSE IF sqft_basement < 1001 and sqft_basement > 500 then sqft_basement_rec = 1000;
+278        ELSE IF sqft_basement< 1501 and sqft_basement > 1000 then sqft_basement_rec = 1500;
+279        else sqft_basement_rec = 2000;
+280        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+281
+282        PROC FREQ DATA = house_rec ;
+283         	TABLE sqft_basement_rec / NOPERCENT;
+284        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+285
+286
+287
+288        DATA house_rec;
+289        SET house_rec;
+290        IF sqft_living15 < 1001 then sqft_living15_rec = 1000;
+291        ELSE IF sqft_living15 < 2001 then sqft_living15_rec = 2000;
+292        ELSE IF sqft_living15 < 3001 then sqft_living15_rec = 3000;
+293        ELSE IF sqft_living15< 4001 then sqft_living15_rec = 4000;
+294        else sqft_living15_rec = 5000;
+295        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 30 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+296
+297        PROC FREQ DATA = house_rec ;
+298         	TABLE sqft_living15_rec / NOPERCENT;
+299        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+300
+301
+302
+303        DATA house_rec;
+304        SET house_rec;
+305        IF sqft_lot15 < 1001 then sqft_lot15_rec = 1000;
+306        ELSE IF sqft_lot15 < 2001 then sqft_lot15_rec = 2000;
+307        ELSE IF sqft_lot15 < 3001 then sqft_lot15_rec = 3000;
+308        ELSE IF sqft_lot15< 4001 then sqft_lot15_rec = 4000;
+309        ELSE IF sqft_lot15 < 5001 then sqft_lot15_rec = 5000;
+310        ELSE IF sqft_lot15 < 6001 then sqft_lot15_rec = 6000;
+311        ELSE IF sqft_lot15 < 7001 then sqft_lot15_rec = 7000;
+312        ELSE IF sqft_lot15 < 8001 then sqft_lot15_rec = 8000;
+313        ELSE IF sqft_lot15 < 9001 then sqft_lot15_rec = 9000;
+314        ELSE IF sqft_lot15 < 10001 then sqft_lot15_rec = 10000;
+315        ELSE IF sqft_lot15 < 11001 then sqft_lot15_rec = 11000;
+316        ELSE IF sqft_lot15 < 12001 then sqft_lot15_rec = 12000;
+317        ELSE IF sqft_lot15 < 13001 then sqft_lot15_rec = 13000;
+318        else sqft_lot15_rec = 14000;
+319        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 31 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+320
+321        PROC FREQ DATA = house_rec ;
+322         	TABLE sqft_lot15_rec / NOPERCENT;
+323        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+324
+325        DATA house_rec;
+326        SET house_rec;
+327        IF yr_built<1906 then yr_built_rec=1905;
+328        ELSE IF yr_built<1911 then yr_built_rec=1910;
+329        ELSE IF yr_built<1916 then yr_built_rec=1915;
+330        ELSE IF yr_built<1921 then yr_built_rec=1920;
+331        ELSE IF yr_built<1926 then yr_built_rec=1925;
+332        ELSE IF yr_built<1931 then yr_built_rec=1930;
+333        ELSE IF yr_built<1936 then yr_built_rec=1935;
+334        ELSE IF yr_built<1941 then yr_built_rec=1940;
+335        ELSE IF yr_built>2013 then yr_built_rec=2014;
+336        Else yr_built_rec=yr_built;
+337        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 32 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+338
+339        PROC FREQ DATA = house_rec ;
+340         	TABLE yr_built_rec / NOPERCENT;
+341        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+342
+343        DATA house_rec;
+344        SET house_rec;
+345        IF yr_renovated<1 then yr_renovated_rec=0;
+346        ELSE IF yr_renovated<1981 then yr_renovated_rec=1980;
+347        ELSE IF yr_renovated<2000 then yr_renovated_rec=2000;
+348        ELSE IF yr_renovated<2011 then yr_renovated_rec=2010;
+349        ELSE IF yr_renovated<2016 then yr_renovated_rec=2015;
+350        Else yr_renovated_rec=yr_renovated;
+351        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 33 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+352
+353        PROC FREQ DATA = house_rec ;
+354         	TABLE yr_renovated_rec / NOPERCENT;
+355        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+356
+357        DATA house_rec;
+358        SET house_rec;
+359        IF condition<3 then condition_rec=2;
+360        Else condition_rec=condition;
+361        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 34 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+362
+363        PROC FREQ DATA = house_rec ;
+364         	TABLE condition_rec / NOPERCENT;
+365        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+366
+367        DATA house_rec;
+368        SET house_rec;
+369        view_rec=view;
+370        waterfront_rec=waterfront;
+371        RUN;
+
+NOTE: There were 84 observations read from the data set WORK.HOUSE_REC.
+NOTE: The data set WORK.HOUSE_REC has 84 observations and 36 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+372
+373        /* On importe les deux dernières variables non modifiées */
+374
+375        PROC FREQ DATA = house_rec ;
+376         	TABLE view_rec / NOPERCENT;
+377         	TABLE waterfront / NOPERCENT;
+378        RUN;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+379
+380
+381
+382        PROC SQL;
+383        CREATE TABLE house_final AS
+384        select bedrooms_rec, bathrooms_rec, condition_rec, floors_rec,
+385        grade_rec, sqft_above_rec, sqft_living_rec, sqft_lot_rec,
+386        sqft_basement_rec, sqft_living15_rec, sqft_lot15_rec,
+387        yr_renovated_rec, yr_built_rec, view_rec, waterfront_rec, price
+388        from house_rec;
+389        QUIT;
+NOTE: Table WORK.HOUSE_FINAL created, with 84 rows and 16 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+390
+391        /* On ne garde que les variables qu'on a modifiées */
+392
+393        PROC CONTENTS DATA=	house_final ORDER = varnum;
+394        RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+395
+396        /* Tout va bien dans le proc contents */
+397
+398        TITLE 'Distribution du prix des logements';
+399        PROC SGPLOT DATA = house_final;
+400        	HISTOGRAM price;
+401        	DENSITY price / TYPE = NORMAL LEGENDLABEL = 'NORMAL' LINEATTRS = (PATTERN = SOLID);
+402        	*DENSITY price / TYPE = KERNEL LEGENDLABEL = 'KERNEL' LINEATTRS = (PATTERN = SOLID);
+403        	KEYLEGEND / LOCATION = INSIDE POSITION = TOPRIGHT ACROSS = 1;
+404          	XAXIS DISPLAY = (NOLABEL);
+405        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.12 seconds
+      
+
+406
+407        /* On regarde la distribution du prix du logement par rapport à celle d'une loi normale */
+408
+409        TITLE 'Distribution du nombre de chambre';
+410        PROC SGPLOT DATA = house_final;
+411        	HISTOGRAM bedrooms_rec;
+412        	DENSITY bedrooms_rec / TYPE = NORMAL LEGENDLABEL = 'NORMAL' LINEATTRS = (PATTERN = SOLID);
+413        	*DENSITY bedrooms_rec / TYPE = KERNEL LEGENDLABEL = 'KERNEL' LINEATTRS = (PATTERN = SOLID);
+414        	KEYLEGEND / LOCATION = INSIDE POSITION = TOPRIGHT ACROSS = 1;
+415          	XAXIS DISPLAY = (NOLABEL);
+416        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+417
+418        /* On fait de même pour les variables */
+419
+420        TITLE 'Distribution sqft_living_rec';
+421        PROC SGPLOT DATA = house_final;
+422        	HISTOGRAM sqft_living_rec;
+423        	DENSITY sqft_living_rec / TYPE = NORMAL LEGENDLABEL = 'NORMAL' LINEATTRS = (PATTERN = SOLID);
+424        	*DENSITY sqft_living_rec / TYPE = KERNEL LEGENDLABEL = 'KERNEL' LINEATTRS = (PATTERN = SOLID);
+425        	KEYLEGEND / LOCATION = INSIDE POSITION = TOPRIGHT ACROSS = 1;
+426          	XAXIS DISPLAY = (NOLABEL);
+427        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+428
+429        TITLE 'Distribution du nombre de salles de bain';
+430        PROC SGPLOT DATA = house_final;
+431        	HISTOGRAM bathrooms_rec;
+432        	DENSITY bathrooms_rec / TYPE = NORMAL LEGENDLABEL = 'NORMAL' LINEATTRS = (PATTERN = SOLID);
+433        	*DENSITY bathrooms_rec / TYPE = KERNEL LEGENDLABEL = 'KERNEL' LINEATTRS = (PATTERN = SOLID);
+434        	KEYLEGEND / LOCATION = INSIDE POSITION = TOPRIGHT ACROSS = 1;
+435          	XAXIS DISPLAY = (NOLABEL);
+436        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot3.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+437
+438        TITLE 'Distribution sqft_above_rec';
+439        PROC SGPLOT DATA = house_final;
+440        	HISTOGRAM sqft_above_rec;
+441        	DENSITY sqft_above_rec / TYPE = NORMAL LEGENDLABEL = 'NORMAL' LINEATTRS = (PATTERN = SOLID);
+442        	*DENSITY sqft_above_rec / TYPE = KERNEL LEGENDLABEL = 'KERNEL' LINEATTRS = (PATTERN = SOLID);
+443        	KEYLEGEND / LOCATION = INSIDE POSITION = TOPRIGHT ACROSS = 1;
+444          	XAXIS DISPLAY = (NOLABEL);
+445        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot4.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+446
+447        /* Des transformations n'aideraient pas à améliorer le modèle ici */
+448
+449
+450        PROC SORT data=house_final;
+451        	by price;
+452        RUN;
+NOTE: There were 84 observations read from the data set WORK.HOUSE_FINAL.
+NOTE: The data set WORK.HOUSE_FINAL has 84 observations and 16 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+453        /* On trie par ordre croissant en fonction du prix */
+454
+455        PROC SURVEYSELECT DATA=house_final METHOD=srs OUT=Base OUTALL SAMPRATE=0.75;
+456        	strata price;
+457        RUN;
+NOTE: PROCEDURE SURVEYSELECT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+458        /* On va décomposer la base de données en une base apprentissage et une base de validation */
+459        /* Tout en conservant une même répartition de price */
+460
+461        data Apprent Valid;
+462        	set Base;
+463        	if Selected=0 then output Valid;
+464        	if Selected=1 then output apprent;
+465        run;
+
+NOTE: There were 84 observations read from the data set WORK.BASE.
+NOTE: The data set WORK.APPRENT has 70 observations and 19 variables.
+NOTE: The data set WORK.VALID has 14 observations and 19 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+466
+467        /* On introduit les deux nouvelles matrices*/
+468
+469
+470        PROC SQL;
+471        CREATE TABLE VAL AS
+472        select bedrooms_rec, bathrooms_rec, condition_rec, floors_rec,
+473        grade_rec, sqft_above_rec, sqft_living_rec, sqft_lot_rec,
+474        sqft_basement_rec, sqft_living15_rec, sqft_lot15_rec,
+475        yr_renovated_rec, yr_built_rec, view_rec, waterfront_rec, price
+476        from Valid;
+477        QUIT;
+NOTE: Table WORK.VAL created, with 14 rows and 16 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.05 seconds
+      
+
+478        /* On retire les variables créées lors de la décomposition */
+479
+480        PROC SQL;
+481        CREATE TABLE APP AS
+482        select bedrooms_rec, bathrooms_rec, condition_rec, floors_rec,
+483        grade_rec, sqft_above_rec, sqft_living_rec, sqft_lot_rec,
+484        sqft_basement_rec, sqft_living15_rec, sqft_lot15_rec,
+485        yr_renovated_rec, yr_built_rec, view_rec, waterfront_rec, price
+486        from apprent;
+487        QUIT;
+NOTE: Table WORK.APP created, with 70 rows and 16 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+488        /* On retire les variables créées lors de la décomposition */
+489
+490        PROC CONTENTS DATA=app ORDER = varnum; RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+491
+492        PROC CONTENTS DATA=Val ORDER = varnum; RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+493
+494        /* On vérifie que tout se passe bien dans le proc contents */
+495
+496        PROC REG DATA = app SIMPLE OUTEST = MODEL plots(maxpoints=none);
+497        MODEL price = bedrooms_rec bathrooms_rec condition_rec floors_rec
+498        grade_rec sqft_above_rec sqft_living_rec sqft_lot_rec
+499        sqft_basement_rec sqft_living15_rec sqft_lot15_rec
+500        yr_renovated_rec yr_built_rec view_rec waterfront_rec / selection = stepwise;
+501        id price;
+502        OUTPUT OUT = BASE_OUT PREDICTED = PRED RESIDUAL = RESIDU
+503        					 LCL = BORNE_INF UCL = BORNE_SUP
+504        					 COOKD = DISTANCE_COOK H = LEVIER;
+505        RUN;
+506        QUIT;
+NOTE: The data set WORK.BASE_OUT has 70 observations and 22 variables.
+NOTE: The data set WORK.MODEL has 1 observations and 21 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+507
+508        PROC CONTENTS DATA=MODEL ORDER = varnum; RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+509
+510
+511        DATA MODEL2;
+512        SET MODEL;
+513        CLE = 1; * clé de jointure qui permettra de faire la fusion avec la table d'échantillon;
+514        keep CLE intercept bedrooms_rec bedrooms_rec bathrooms_rec condition_rec floors_rec
+515        grade_rec sqft_above_rec sqft_living_rec sqft_lot_rec
+516        sqft_basement_rec sqft_living15_rec sqft_lot15_rec
+517        yr_renovated_rec yr_built_rec view_rec waterfront_rec ;
+518        rename bedrooms_rec = B_bedrooms_rec
+519        bathrooms_rec= B_bathrooms_recbedrooms_rec
+520        condition_rec=B_condition_rec
+521        floors_rec=B_floors_rec
+522        grade_rec=B_grade_rec
+523        sqft_above_rec=B_sqft_above_rec
+524        sqft_living_rec=B_sqft_living_rec
+525        sqft_lot_rec=B_sqft_lot_rec
+526        sqft_basement_rec=B_sqft_basement_rec
+527        sqft_living15_rec=B_sqft_living15_rec
+528        sqft_lot15_rec=B_sqft_lot15_rec
+529        yr_renovated_rec=B_yr_renovated_rec
+530        yr_built_rec=B_yr_built_rec
+531        view_rec=B_view_rec
+532        waterfront_rec=B_waterfront_rec;
+533        RUN;
+
+NOTE: There were 1 observations read from the data set WORK.MODEL.
+NOTE: The data set WORK.MODEL2 has 1 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+534
+535
+536        /* Créer une clé de jointure pour la fusion */
+537        DATA VAL2;
+538        SET VAL;
+539        CLE = 1;
+540        RUN;
+
+NOTE: There were 14 observations read from the data set WORK.VAL.
+NOTE: The data set WORK.VAL2 has 14 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+541
+542        /* Fusionner les 2 bases et calculer le Y prédit avec les paramètres des variables */
+543        DATA resultats;
+544        MERGE VAL2 (in=a) MODEL2 (in=b);
+545        By CLE;
+546        y_pred = intercept + bedrooms_rec*B_bedrooms_rec+ bathrooms_rec* B_bathrooms_recbedrooms_rec
+547        +condition_rec*B_condition_rec +floors_rec*B_floors_rec
+548        +grade_rec*B_grade_rec+sqft_above_rec*B_sqft_above_rec
+549        +sqft_living_rec*B_sqft_living_rec+ sqft_lot_rec*B_sqft_lot_rec
+550        +sqft_basement_rec*B_sqft_basement_rec+sqft_living15_rec*B_sqft_living15_rec
+551        +sqft_lot15_rec*B_sqft_lot15_rec+yr_renovated_rec*B_yr_renovated_rec
+552        +yr_built_rec*B_yr_built_rec+ view_rec*B_view_rec
+553        +waterfront_rec*B_waterfront_rec;
+554        RUN;
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      14 at 546:49   14 at 546:64   14 at 547:1   14 at 547:15   14 at 547:32   14 at 548:1   14 at 548:23   14 at 548:38   14 at 549:1   14 at 549:17   112 at 549:35   84 at 549:49
+
+NOTE: There were 14 observations read from the data set WORK.VAL2.
+NOTE: There were 1 observations read from the data set WORK.MODEL2.
+NOTE: The data set WORK.RESULTATS has 14 observations and 34 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+555
+556        /* Calcul de la prédiction pour la base de Validation */
+557
+558        PROC CONTENTS DATA=resultats ORDER = varnum; RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+559
+560        DATA BASE_GRAPH;
+561        MERGE resultats (in=a) BASE_OUT (in=b);
+562        RUN;
+
+NOTE: There were 14 observations read from the data set WORK.RESULTATS.
+NOTE: There were 70 observations read from the data set WORK.BASE_OUT.
+NOTE: The data set WORK.BASE_GRAPH has 70 observations and 40 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+563
+564        /* On rassemble resultats et BASE_OUT pour réaliser des graphiques */
+565
+566        PROC SGPLOT DATA= BASE_GRAPH;
+567        SCATTER X=y_pred Y=RESIDU;
+568        RUN;
+NOTE: Listing image output written to ./ods_output/sgplot5.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+569
+570        /* Graphique des résidus en fonction de la prédiction de validation*/
+571
+572
+573
+574
+575
+576
