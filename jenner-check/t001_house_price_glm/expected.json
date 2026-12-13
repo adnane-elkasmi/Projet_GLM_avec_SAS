@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-13T09:04:28.023161Z",
+  "_captured_run_id": "r_174f9a7a76624f979bc6f2071f812c52",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.HOUSE_DATA has 84 observations",
+    "NOTE: The data set WORK.HOUSE_FINAL has 84 observations",
+    "NOTE: The data set WORK.APPRENT has 70 observations",
+    "NOTE: The data set WORK.VALID has 14 observations"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

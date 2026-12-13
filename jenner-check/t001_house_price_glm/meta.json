@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_house_price_glm",
+  "source_file": "Code Projet MLG .sas",
+  "source_blob_sha": "759addeda430d9aabda012a056527bfe6062bff8",
+  "source_commit": "b67f5d329be0782113497e99793fe3e8d5cc0c6e",
+  "notes": "Full pipeline (recodes, PROC FREQ, SGPLOT, SURVEYSELECT split, stepwise PROC REG, validation scoring). Only edit: PROC IMPORT of house_data.csv replaced by an inline DATA step with 84 real rows from house_data.csv; all analysis steps unchanged."
+}
